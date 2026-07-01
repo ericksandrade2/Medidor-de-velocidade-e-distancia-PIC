@@ -1,5 +1,5 @@
 /*
- * Veloc√≠metro e Od√¥metro para PIC16F877A
+ * VelocÌmetro e OdÙmetro para PIC16F877A
  * Modificado para roda com 4cm de raio.
  */
 
@@ -18,30 +18,30 @@
 
 #include <xc.h>
 
-// Configura√ß√£o do PIC (Fuses)
+// ConfiguraÁ„o do PIC (Fuses)
 #pragma config FOSC = HS        // Cristal de alta velocidade
 #pragma config WDTE = OFF       // Desliga o Watchdog Timer
-#pragma config PWRTE = ON       // Liga o temporizador de inicializa√ß√£o
-#pragma config BOREN = ON       // Liga o reset por queda de tens√£o
-#pragma config LVP = OFF        // Desliga grava√ß√£o em baixa tens√£o
-#pragma config CPD = OFF        // Desliga prote√ß√£o da EEPROM
-#pragma config WRT = OFF        // Desliga prote√ß√£o de escrita
-#pragma config CP = OFF         // Desliga prote√ß√£o de c√≥digo
+#pragma config PWRTE = ON       // Liga o temporizador de inicializaÁ„o
+#pragma config BOREN = ON       // Liga o reset por queda de tens„o
+#pragma config LVP = OFF        // Desliga gravaÁ„o em baixa tens„o
+#pragma config CPD = OFF        // Desliga proteÁ„o da EEPROM
+#pragma config WRT = OFF        // Desliga proteÁ„o de escrita
+#pragma config CP = OFF         // Desliga proteÁ„o de cÛdigo
 
-// Vari√°veis de tempo e velocidade
+// Vari·veis de tempo e velocidade
 int speed = 0;
 int milli_sec = 0;
 int rpm = 0;
 
-// Vari√°veis para quebrar os n√∫meros no display
+// Vari·veis para quebrar os n˙meros no display
 int c1, c2, c3;
 int d1, d2, d3;
 
-// Vari√°veis da dist√¢ncia
+// Vari·veis da dist‚ncia
 float distance = 0.0;    // Guarda o valor quebrado (ex: 1.25 metros)
 int d_inteiro = 0;       // Guarda o valor inteiro (ex: 1 metro) para o LCD
 
-// ----- Fun√ß√µes do LCD -----
+// ----- FunÁıes do LCD -----
 
 void Lcd_SetBit(char data_bit) 
 {
@@ -128,10 +128,10 @@ void Lcd_Print_String(char *a)
         Lcd_Print_Char(a[i]);  
 }
 
-// ----- Fim das Fun√ß√µes do LCD -----
+// ----- Fim das FunÁıes do LCD -----
 
 
-// ----- Interrup√ß√£o -----
+// ----- InterrupÁ„o -----
 void interrupt speed_isr()
 {
     // Conta os milissegundos usando o estouro do Timer0
@@ -141,7 +141,7 @@ void interrupt speed_isr()
         milli_sec++;
     } 
     
-    // Calcula velocidade e dist√¢ncia quando a roda d√° 1 volta (pino RB0 acionado)
+    // Calcula velocidade e dist‚ncia quando a roda d· 1 volta (pino RB0 acionado)
     if (INTF == 1)
     {
         rpm = (1000 / milli_sec) * 60;
@@ -150,20 +150,20 @@ void interrupt speed_isr()
         INTF = 0;          
         milli_sec = 0;  
         
-        distance = distance + 0.1256; // Soma a circunfer√™ncia exata da roda
+        distance = distance + 0.1256; // Soma a circunferÍncia exata da roda
     }
 }
 
 // ----- Programa Principal -----
 int main()
 {
-    TRISD = 0x00; // Define o PORTD como sa√≠da para o LCD
+    TRISD = 0x00; // Define o PORTD como saÌda para o LCD
     TRISB0 = 1;   // Define o RB0 como entrada para o sensor
     
     OPTION_REG = 0b00000101;  // Configura Timer0 e liga resistores Pull-Up
     TMR0 = 100;       
     
-    // Liga as chaves de interrup√ß√£o
+    // Liga as chaves de interrupÁ„o
     TMR0IE = 1;       
     GIE = 1;          
     PEIE = 1;         
@@ -178,10 +178,10 @@ int main()
         c2 = (speed / 10) % 10;
         c3 = (speed / 1) % 10;
         
-        // Remove a parte decimal para extrair as dezenas e centenas da dist√¢ncia
+        // Remove a parte decimal para extrair as dezenas e centenas da dist‚ncia
         d_inteiro = (int)distance; 
         
-        // Quebra a dist√¢ncia (agora inteira) para exibir no LCD
+        // Quebra a dist‚ncia (agora inteira) para exibir no LCD
         d1 = (d_inteiro / 100) % 10;
         d2 = (d_inteiro / 10) % 10;
         d3 = (d_inteiro / 1) % 10;
